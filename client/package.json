@@ -167,7 +167,7 @@
     "react-use": "^17.6.1",
     "react-use-measure": "^2.1.7",
     "react-window": "^2.2.7",
-    "recharts": "^2.15.4",
+    "recharts": "^3.9.2",
     "redis": "^6.1.0",
     "regression": "^2.0.1",
     "resend": "^6.17.1",
