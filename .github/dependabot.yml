@@ -1,0 +1,53 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directories:
+      - "/client"
+      - "/server"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/Chicago"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+    groups:
+      react:
+        patterns:
+          - "react*"
+          - "@types/react*"
+      radix:
+        patterns:
+          - "@radix-ui/*"
+      nivo:
+        patterns:
+          - "@nivo/*"
+      tanstack:
+        patterns:
+          - "@tanstack/*"
+      eslint:
+        patterns:
+          - "eslint*"
+      testing:
+        patterns:
+          - "@testing-library/*"
+          - "vitest"
+          - "msw"
+      build-tools:
+        patterns:
+          - "vite*"
+          - "typescript"
+          - "tailwindcss*"
+          - "postcss*"
+          - "autoprefixer"
+          - "@vitejs/*"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-patch"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"

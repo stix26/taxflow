@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: taxflow-db
+    environment:
+      POSTGRES_DB: taxflow
+      POSTGRES_USER: taxflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-taxflow-secret}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taxflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: taxflow-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  taxflow:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: taxflow-app
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=docker
+      - DB_PROVIDER=postgres
+      - DATABASE_URL=postgresql://taxflow:${DB_PASSWORD:-taxflow-secret}@postgres:5432/taxflow
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=${JWT_SECRET}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - PORT=3001
+    volumes:
+      - taxflow-uploads:/app/server/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  postgres-data:
+  redis-data:
+  taxflow-uploads:

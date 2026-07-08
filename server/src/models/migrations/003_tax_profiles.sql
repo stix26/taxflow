@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS tax_profiles (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  org_id TEXT REFERENCES organizations(id) ON DELETE SET NULL,
+  filing_status TEXT NOT NULL DEFAULT 'single',
+  annual_income REAL NOT NULL DEFAULT 0,
+  additional_income REAL NOT NULL DEFAULT 0,
+  traditional_401k REAL NOT NULL DEFAULT 0,
+  roth_401k REAL NOT NULL DEFAULT 0,
+  traditional_ira REAL NOT NULL DEFAULT 0,
+  roth_ira REAL NOT NULL DEFAULT 0,
+  hsa_contributions REAL NOT NULL DEFAULT 0,
+  itemized_deductions REAL NOT NULL DEFAULT 0,
+  standard_deduction REAL NOT NULL DEFAULT 0,
+  dependents INTEGER NOT NULL DEFAULT 0,
+  child_tax_credit_eligible INTEGER NOT NULL DEFAULT 1,
+  federal_tax_withheld REAL NOT NULL DEFAULT 0,
+  state_tax_withheld REAL NOT NULL DEFAULT 0,
+  estimated_tax_payments REAL NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

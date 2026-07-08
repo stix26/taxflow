@@ -1,0 +1,73 @@
+services:
+  # ──────────────────────────────────────────────
+  # Express API + React frontend (single service)
+  # ──────────────────────────────────────────────
+  - type: web
+    name: taxflow-api
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: |
+      cd client && npm install && npm run build &&
+      cd ../server && npm install && npm run build
+    startCommand: cd server && node dist/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3001"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_PROVIDER
+        value: postgres
+      - key: DATABASE_URL
+        fromDatabase:
+          name: taxflow-db
+          property: connectionString
+      - key: ENGINE_URL
+        value: http://taxflow-engine:8080
+      - key: CORS_ORIGIN
+        value: https://taxflow-api.onrender.com
+
+  # ──────────────────────────────────────────────
+  # Dart Tax Engine (Docker)
+  # ──────────────────────────────────────────────
+  - type: web
+    name: taxflow-engine
+    env: docker
+    region: oregon
+    plan: free
+    dockerfilePath: tax-engine/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: taxflow-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: taxflow-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: taxflow-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: taxflow-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: taxflow-db
+          property: password
+      - key: JWT_SECRET
+        fromService:
+          name: taxflow-api
+          envVarKey: JWT_SECRET
+      - key: PORT
+        value: "8080"
+
+databases:
+  - name: taxflow-db
+    plan: free

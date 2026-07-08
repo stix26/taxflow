@@ -1,0 +1,25 @@
+name: tax_engine
+description: S Corp / C Corp tax preparation engine with full 1120-S, 1120, K-1, depreciation, payroll, and multi-state support.
+version: 1.0.0
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  shelf: ^1.4.2
+  shelf_router: ^1.1.2
+  postgres: ^3.5.6
+  dart_jsonwebtoken: ^2.14.2
+  crypto: ^3.0.6
+  uuid: ^4.5.1
+  intl: ^0.20.2
+  collection: ^1.19.1
+  meta: ^1.16.0
+
+dev_dependencies:
+  http: ^1.2.2
+  lints: ^6.0.0
+  test: ^1.25.6
+
+executables:
+  tax-engine: server
